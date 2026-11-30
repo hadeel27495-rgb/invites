@@ -157,15 +157,14 @@ function letter(s){
 const sel=()=>S.filter(s=>s.on);
 $('pv').onclick=()=>{save();const l=sel();if(!l.length){$('st').textContent='اختاري طالبة أولًا';return}
  $('pw').innerHTML='<div style="zoom:.5">'+letter(l[0])+'</div>';$('st').textContent=''};
-let DL=null;
-(async()=>{try{DL=await claude.use('downloads')}catch(e){DL=null}})();
-
-async function saveOne(o,btn){
+function saveOne(o,btn){
  try{
-  if(DL){await DL.save({filename:o.name,data:o.blob});btn.textContent='تم الحفظ ✓'}
-  else{btn.textContent='الحفظ غير متاح هنا'}
- }catch(e){btn.textContent=(e&&e.code==='declined')?'أُلغي، اضغطي للمحاولة':'تعذر الحفظ، حاولي مجددًا'}
+  const u=URL.createObjectURL(o.blob);
+  const a=document.createElement('a');a.href=u;a.download=o.name;document.body.appendChild(a);a.click();a.remove();
+  btn.textContent='تم الحفظ ✓';setTimeout(()=>URL.revokeObjectURL(u),120000);
+ }catch(e){btn.textContent='تعذر الحفظ، جربي «فتح PDF»'}
 }
+function openPdf(o,btn){const u=URL.createObjectURL(o.blob);const w=window.open(u,'_blank');if(!w)location.href=u;btn.textContent='فُتح ✓'}
 $('go').onclick=async()=>{
  save();const l=sel();if(!l.length){$('st').textContent='اختاري طالبة أولًا';return}
  $('go').disabled=true;$('dl').innerHTML='';const outs=[];
@@ -183,7 +182,7 @@ $('go').onclick=async()=>{
   if(outs.length>1)$('dl').appendChild(all);
   outs.forEach((o,i)=>{const d=document.createElement('div');d.className='it';const s=document.createElement('span');s.textContent=o.name;const g=document.createElement('span');g.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
    const mkb=(t,fn,sec)=>{const b=document.createElement('button');b.textContent=t;if(sec)b.className='sec';b.onclick=()=>fn(o,b);g.appendChild(b);return b};
-   const sv=mkb('حفظ',saveOne);sv.dataset.i=i;mkb('واتساب',sendWa,1);if(CANSHARE)mkb('مشاركة الملف',shareFile,1);d.append(s,g);$('dl').appendChild(d)});
+   const sv=mkb('حفظ',saveOne);sv.dataset.i=i;mkb('فتح PDF',openPdf,1);mkb('واتساب',sendWa,1);if(CANSHARE)mkb('مشاركة الملف',shareFile,1);d.append(s,g);$('dl').appendChild(d)});
  }catch(e){$('st').textContent='حدث خطأ أثناء إنشاء PDF'}
  $('go').disabled=false;
 };
