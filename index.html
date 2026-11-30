@@ -55,7 +55,7 @@ td input[type=checkbox]{width:20px;height:20px}
 <h2>١) رفع ملف الإكسل أو PDF (أو اسحبيه هنا)</h2>
 <input type="file" id="f" accept=".xlsx,.xls,.csv,.pdf">
 <div class="hint">إكسل: «الاسم» و«الصف» و«الرقم» و«جوال ولي الأمر» (أي ترتيب). PDF: يُسحب منه الأسماء إذا كان نصًّا وليس صورة. تقدرين تكتبين الجوال من القائمة أو تضيفين طالبة يدويًا.</div>
-<div class="row"><button class="sec" id="tpl">تحميل نموذج إكسل</button></div>
+<div class="row"><button class="sec" id="tpl">تحميل نموذج إكسل</button><button class="sec" id="clr">مسح القائمة المحفوظة</button></div>
 <div class="grid" style="margin-top:10px">
 <div><label>اسم الطالبة</label><input id="mn"></div>
 <div><label>الصف</label><input id="mc" placeholder="٢/٣"></div>
@@ -108,7 +108,7 @@ const keys=['reg','sch','rs','pr','day','dt_d','dt_m','dt_y','ld_d','ld_m','ld_y
 try{keys.forEach(k=>{const v=localStorage.getItem('pi_'+k);if(v)$(k).value=v})}catch(e){}
 function save(){try{keys.forEach(k=>localStorage.setItem('pi_'+k,$(k).value))}catch(e){}}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function render(){
+function render(){try{localStorage.setItem('pi_students',JSON.stringify(S.map(s=>({n:s.n,c:s.c,id:s.id,p:s.p}))))}catch(e){}
  const q=$('q').value.trim();
  const rows=S.map((s,i)=>({s,i})).filter(({s})=>!q||(s.n+' '+s.id).includes(q));
  $('tb').innerHTML=rows.length?rows.map(({s,i})=>`<tr><td><input type="checkbox" data-i="${i}" ${s.on?'checked':''}></td><td>${esc(s.n)}</td><td>${esc(s.c)}</td><td>${esc(s.id)}</td><td><input data-p="${i}" value="${esc(s.p||'')}" inputmode="tel" style="width:120px"></td></tr>`).join(''):'<tr><td colspan="4" class="hint">لا توجد بيانات</td></tr>';
@@ -221,6 +221,8 @@ async function readPdf(file){
 $('tb').addEventListener('input',e=>{const i=e.target.dataset.p;if(i!=null)S[i].p=e.target.value});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length){$('f').files=e.dataTransfer.files;$('f').dispatchEvent(new Event('change'))}});
+try{S=JSON.parse(localStorage.getItem('pi_students')||'[]').map(s=>({...s,on:false}))}catch(e){S=[]}
+$('clr').onclick=()=>{if(confirm('تمسحين كل الأسماء المحفوظة في هذا الجوال؟')){S=[];render()}};
 render();
 </script>
 </body>
